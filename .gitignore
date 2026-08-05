@@ -219,8 +219,10 @@ __marimo__/
 
 #credentials
 credentials.json
+client_secret*.json
+.google_health_token.json
 *.http
-*.json
+app/raw/*.json
 
 # SQLite database
 *.db

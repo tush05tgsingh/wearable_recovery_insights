@@ -1,15 +1,12 @@
 from fastapi import FastAPI
-from app.fitbit.routes import router as auth_router
 from app.metrics import garmin, oura_ring,  recovery
 from app.db import sessionLocal
 from app.models import DailyMetrics, ComputedScores
 from datetime import datetime, timedelta
 from fastapi import Query
-
+import math
 
 app = FastAPI()
-
-app.include_router(auth_router)
 
 @app.get("/")
 async def root():
@@ -82,13 +79,17 @@ async def get_comparison_scores(days: int = Query(30)):
                 None,  # body_temp not available
                 hrv_hist, rhr_hist, sleep_hist
             )
-            
+
+            device = [rec_whoop, rec_oura, rec_garmin]
+            average_recovery_score = sum([i if i is not None else 0 for i in device])//3
             
             results.append({
                 "date": str(dm.date),
                 "hrv": dm.hrv_rmssd_ms,
                 "rhr": dm.resting_hr,
+                "average_recovery_score": average_recovery_score,
                 "sleep_minutes": dm.sleep_minutes,
+                "sleep_score": dm.fitbit_sleep_score,
                 "recovery_whoop": rec_whoop,
                 "recovery_garmin": rec_garmin,
                 "recovery_oura": rec_oura,
